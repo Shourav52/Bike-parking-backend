@@ -138,6 +138,27 @@ Abar chalanor age `npm run seed:reset` dao.
 
 ---
 
+## 5.1 Unit test
+
+```bash
+npm test
+```
+
+Session duration calculation (`src/utils/duration.js`) aar plate normalisation (`src/utils/plate.js`)-er 12ta test.
+Database ba server lagbe na.
+
+```
+# tests 12
+# pass 12
+# fail 0
+```
+
+## 5.2 Alerts page (frontend)
+
+`parking-frontend` folder-e ache. Setup aar run korar step oi folder-er README-te.
+
+---
+
 ## 6. API list
 
 Admin route gulo `Authorization: Bearer <token>` chay (`AUTH_DISABLED=true` thakle lagbe na).
