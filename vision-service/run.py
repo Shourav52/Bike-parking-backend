@@ -29,6 +29,7 @@ OUTCOME_TEXT = {
     "UNAUTHORISED": "NOT REGISTERED (alert)",
     "NEEDS_REVIEW": "low confidence -> review queue",
     "BUFFERED": "backend offline -> saved, will retry",
+    "DUPLICATE_IGNORED": "same plate just read at this gate (ignored)",
 }
 
 

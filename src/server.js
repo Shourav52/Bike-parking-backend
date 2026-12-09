@@ -5,6 +5,7 @@ const connectDB = require('./config/db');
 const app = require('./app');
 const { initSocket } = require('./socket');
 const { startOccupancyJob } = require('./jobs/occupancyJob');
+const { startRetentionJob } = require('./jobs/retentionJob');
 
 async function start() {
   try {
@@ -17,6 +18,7 @@ async function start() {
   const server = http.createServer(app);
   initSocket(server);
   startOccupancyJob();
+  startRetentionJob();
 
   server.listen(env.PORT, () => {
     console.log(`[server] Running on http://localhost:${env.PORT}`);

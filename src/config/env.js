@@ -20,4 +20,8 @@ module.exports = {
   VISION_URL: (process.env.VISION_URL || 'http://localhost:8000').replace(/\/$/, ''),
   CONFIDENCE_THRESHOLD: Number(process.env.CONFIDENCE_THRESHOLD) || 0.8,
   OCCUPANCY_SNAPSHOT_MINUTES: Number(process.env.OCCUPANCY_SNAPSHOT_MINUTES) || 5,
+  // FR-14: ignore the same plate at the same gate within this many seconds.
+  DEBOUNCE_SECONDS: Number(process.env.DEBOUNCE_SECONDS) || 30,
+  // NFR-19: plate images older than this are deleted.
+  IMAGE_RETENTION_DAYS: Number(process.env.IMAGE_RETENTION_DAYS) || 30,
 };

@@ -47,6 +47,22 @@ async function findRegisteredVehicle(plate) {
   return Vehicle.findOne({ plate_number: plate, is_registered: true });
 }
 
+// OCR often misreads the Bangla words of a plate (e.g. "মেট্রো-হ") but reads the digits correctly.
+// When there is no exact match, look for exactly one registered plate with the same city word
+// and the same "NN NNNN" number. Returns that vehicle or null.
+async function findByCityAndNumber(plate) {
+  const m = /^(\S+).*\b(\d{2}) (\d{4})$/.exec(plate || '');
+  if (!m) return null;
+  const [, city, nn, nnnn] = m;
+  if (/^\d+$/.test(city)) return null;
+  const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const matches = await Vehicle.find({
+    is_registered: true,
+    plate_number: new RegExp(`^${escapeRe(city)} .*\\b${nn} ${nnnn}$`),
+  }).limit(2);
+  return matches.length === 1 ? matches[0] : null;
+}
+
 async function pushOccupancy() {
   emit('occupancy:update', await getOccupancy());
 }
@@ -214,7 +230,22 @@ async function processDetection(input) {
   const direction = input.event_type || gate.gate_type;
   const plate = normalizePlate(input.plate_number || input.raw_text || '');
   const needsReview = input.confidence < env.CONFIDENCE_THRESHOLD || !plate;
-  const vehicle = needsReview ? null : await findRegisteredVehicle(plate);
+
+  // FR-14: the same plate at the same gate a few seconds ago is the same motorcycle, whichever
+  // camera or page sent it. It is ignored instead of creating a second event or a false alert.
+  if (plate) {
+    const since = new Date((input.detected_at || new Date()).getTime() - env.DEBOUNCE_SECONDS * 1000);
+    const recent = await Detection.findOne({
+      plate_number: plate,
+      gate_id: gate._id,
+      detected_at: { $gte: since },
+      review_status: { $ne: 'DISCARDED' },
+    }).lean();
+    if (recent) return { outcome: 'DUPLICATE_IGNORED', detection: recent };
+  }
+  const exact = await findRegisteredVehicle(plate);
+  const close = exact ? null : await findByCityAndNumber(plate);
+  const vehicle = needsReview ? null : exact || close;
 
   const detection = new Detection({
     raw_text: input.raw_text || input.plate_number || '',
@@ -226,6 +257,7 @@ async function processDetection(input) {
     is_unauthorised: !needsReview && !vehicle,
     needs_review: needsReview,
     review_status: needsReview ? 'PENDING' : 'NONE',
+    suggested_plate: needsReview && (exact || close) ? (exact || close).plate_number : null,
     detected_at: input.detected_at || new Date(),
   });
   const savedImage = savePlateImage(detection._id, input.image_base64);
@@ -236,6 +268,7 @@ async function processDetection(input) {
     emit('detection:review', {
       detection_id: detection._id,
       plate_number: detection.plate_number,
+      suggested_plate: detection.suggested_plate,
       raw_text: detection.raw_text,
       confidence: detection.confidence,
       image_url: detection.image_url,
