@@ -14,6 +14,10 @@ Ei backend-e ja ache:
 | FR-07 Duplicate Plate | `POST /api/vehicles` → 409 Conflict |
 | FR-20 Vehicle Search | `GET /api/vehicles/search?q=` |
 | NFR-05, NFR-06 Security | bcrypt, JWT, login rate limit, NoSQL injection sanitizer, helmet |
+| FR-22 Low-Confidence Review | `GET /api/detections?status=PENDING`, `PATCH /api/detections/:id` |
+| FR-23 Parking History | `GET /api/events`, `GET /api/sessions` (plate / date / type filter) |
+| FR-24 Admin Dashboard | `GET /api/dashboard/summary` + Socket.IO |
+| FR-25 Parking Reports | `POST /api/reports`, `GET /api/reports`, `GET /api/reports/:id/download` (PDFKit) |
 | FR-13 Plate Matching | `src/services/parkingService.js` → `processDetection` |
 | FR-15 Automatic Entry | `parkingService.js` → `recordEntry` |
 | FR-16 Automatic Exit | `parkingService.js` → `recordExit` |
@@ -149,6 +153,15 @@ Abar chalanor age `npm run seed:reset` dao.
 
 ---
 
+## 5.0 Demo data (dashboard aar report-er jonno)
+
+```bash
+npm run demo-data
+```
+
+Gotto 7 diner nomuna entry/exit, session, alert aar 2ta review-er reading toiri kore, aar 25ta sample vehicle add kore.
+**Shotorkota:** ager parking data (events, sessions, alerts, reports) muche fele. Admin, gate aar vehicle thake.
+
 ## 5.1 Unit test
 
 ```bash
@@ -201,6 +214,12 @@ Admin route gulo `Authorization: Bearer <token>` chay (`AUTH_DISABLED=true` thak
 | GET | `/api/alerts?status=open` | Dashboard | Open alert list |
 | PATCH | `/api/alerts/:id` body `{ "is_resolved": true }` | Dashboard | Alert resolve |
 | GET | `/api/gates` | Dashboard / Vision | Gate list aar id |
+| GET | `/api/dashboard/summary` | Dashboard | Occupancy, aj-er entry/exit, alert, review count, hourly, recent activity |
+| GET | `/api/detections?status=PENDING` | Review queue | Low-confidence reading list |
+| PATCH | `/api/detections/:id` | Review queue | `{ "action": "correct", "plate_number": "..." }` ba `{ "action": "discard" }` |
+| POST | `/api/reports` | Reports | `{ "type": "daily" \| "weekly", "date": "YYYY-MM-DD" }` → PDF |
+| GET | `/api/reports` | Reports | Report list |
+| GET | `/api/reports/:id/download` | Reports | PDF download (login lage) |
 
 ### `POST /api/events` request (vision service er jonno contract)
 

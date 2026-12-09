@@ -9,4 +9,5 @@ module.exports = {
   ParkingSession: require('./ParkingSession'),
   Alert: require('./Alert'),
   OccupancySnapshot: require('./OccupancySnapshot'),
+  Report: require('./Report'),
 };

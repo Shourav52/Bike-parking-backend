@@ -175,5 +175,3 @@ module.exports = {
   listAdmins,
   updateAdmin,
 };
-
-

@@ -1,7 +1,7 @@
 {
   "name": "smart-campus-bike-parking-backend",
   "version": "1.0.0",
-  "description": "AI-Powered Smart Campus Bike Parking Management System - Backend (Entry-Exit & Parking Management module)",
+  "description": "AI-Powered Smart Campus Bike Parking Management System - Backend",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -9,8 +9,12 @@
     "seed": "node scripts/seed.js",
     "seed:reset": "node scripts/seed.js --reset-parking",
     "simulate": "node scripts/simulate.js",
+    "demo-data": "node scripts/demo-data.js",
     "watch": "node scripts/watch-socket.js",
     "test": "node --test tests/*.test.js"
+  },
+  "nodemonConfig": {
+    "ignore": ["vision-service/*", "storage/*"]
   },
   "engines": {
     "node": ">=18"
@@ -23,6 +27,7 @@
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.0",
+    "pdfkit": "^0.15.2",
     "socket.io": "^4.8.1"
   },
   "devDependencies": {

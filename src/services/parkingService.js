@@ -11,6 +11,8 @@
 //     -> EXIT gate:
 //          open session found       -> EXIT event + close session + duration (FR-16, FR-17)
 //          no open session          -> UNMATCHED_EXIT event + alert
+const fs = require('fs');
+const path = require('path');
 const env = require('../config/env');
 const { Vehicle, Gate, Detection, ParkingEvent, ParkingSession, Alert } = require('../models');
 const { normalizePlate } = require('../utils/plate');
@@ -21,6 +23,20 @@ const { emit } = require('../socket');
 const { getOccupancy } = require('./occupancyService');
 
 // ---------- helpers ----------
+
+const PLATE_DIR = path.join(__dirname, '..', '..', 'storage', 'plates');
+
+// The vision service may send the plate/vehicle crop as base64 JPEG. It is stored on disk and
+// served only to logged-in admins through GET /api/detections/:id/image (NFR-19).
+function savePlateImage(detectionId, base64) {
+  if (!base64) return null;
+  const data = String(base64).replace(/^data:image\/\w+;base64,/, '');
+  const buffer = Buffer.from(data, 'base64');
+  if (!buffer.length || buffer.length > 3 * 1024 * 1024) return null;
+  fs.mkdirSync(PLATE_DIR, { recursive: true });
+  fs.writeFileSync(path.join(PLATE_DIR, `${detectionId}.jpg`), buffer);
+  return `/api/detections/${detectionId}/image`;
+}
 
 function isDuplicateKey(err) {
   return err && err.code === 11000;
@@ -188,7 +204,7 @@ async function applyDetection({ detection, gate, vehicle, direction }) {
 
 /**
  * Handles one reading from the vision service (POST /api/events).
- * input: { plate_number, raw_text, confidence, gate_id, image_url, detected_at, event_type? }
+ * input: { plate_number, raw_text, confidence, gate_id, image_url?, image_base64?, detected_at, event_type? }
  */
 async function processDetection(input) {
   const gate = await Gate.findById(input.gate_id);
@@ -200,7 +216,7 @@ async function processDetection(input) {
   const needsReview = input.confidence < env.CONFIDENCE_THRESHOLD || !plate;
   const vehicle = needsReview ? null : await findRegisteredVehicle(plate);
 
-  const detection = await Detection.create({
+  const detection = new Detection({
     raw_text: input.raw_text || input.plate_number || '',
     plate_number: plate,
     confidence: input.confidence,
@@ -212,6 +228,9 @@ async function processDetection(input) {
     review_status: needsReview ? 'PENDING' : 'NONE',
     detected_at: input.detected_at || new Date(),
   });
+  const savedImage = savePlateImage(detection._id, input.image_base64);
+  if (savedImage) detection.image_url = savedImage;
+  await detection.save();
 
   if (needsReview) {
     emit('detection:review', {
@@ -308,6 +327,7 @@ async function getVehicleStatus(vehicle) {
 }
 
 module.exports = {
+  PLATE_DIR,
   processDetection,
   reprocessDetection,
   discardDetection,
