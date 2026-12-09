@@ -1,6 +1,5 @@
-// OWNER: Member 1 (Authentication & Vehicle Management).
-// Minimal version so the Entry-Exit module can match plates. Fields follow the ER diagram (Section 7.6).
-// Member 1 can extend this file (validation, timestamps) but must keep the field names.
+// Registered motorcycles (ER: vehicles). Used by vehicle management (FR-05 to FR-07)
+// and by the Entry-Exit module for plate matching (FR-13).
 const mongoose = require('mongoose');
 const { normalizePlate } = require('../utils/plate');
 
@@ -13,7 +12,7 @@ const vehicleSchema = new mongoose.Schema(
     brand: { type: String, trim: true },
     model: { type: String, trim: true },
     colour: { type: String, trim: true },
-    is_registered: { type: Boolean, default: true },
+    is_registered: { type: Boolean, default: true, index: true },
     registered_by: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
     registered_at: { type: Date, default: Date.now },
   },

@@ -9,10 +9,12 @@ for (const key of required) {
 }
 
 module.exports = {
+  NODE_ENV: process.env.NODE_ENV || 'development',
   PORT: Number(process.env.PORT) || 5000,
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:5173',
   MONGODB_URI: process.env.MONGODB_URI,
   JWT_SECRET: process.env.JWT_SECRET,
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '8h',
   AUTH_DISABLED: process.env.AUTH_DISABLED === 'true',
   VISION_SERVICE_KEY: process.env.VISION_SERVICE_KEY,
   CONFIDENCE_THRESHOLD: Number(process.env.CONFIDENCE_THRESHOLD) || 0.8,

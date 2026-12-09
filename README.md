@@ -1,11 +1,19 @@
-# Smart Campus Bike Parking — Backend (Member 4: Entry-Exit & Parking Management)
+# Smart Campus Bike Parking — Backend
 
 Node.js + Express + MongoDB (Mongoose) + Socket.IO
 
-Ei module-e ja ache:
+Ei backend-e ja ache:
 
 | Requirement | Kothay |
 |---|---|
+| FR-01 Admin Registration | `POST /api/auth/register` (prothom account = SUPER_ADMIN) |
+| FR-02 Login / Logout | `POST /api/auth/login`, `POST /api/auth/logout` (JWT, logout-e token revoke) |
+| FR-03 Password Reset | `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/change-password` |
+| FR-04 Role-Based Access | `requireRole('SUPER_ADMIN')`, `GET/PATCH /api/admins` |
+| FR-05, FR-06 Vehicle CRUD | `GET/POST/PATCH/DELETE /api/vehicles` |
+| FR-07 Duplicate Plate | `POST /api/vehicles` → 409 Conflict |
+| FR-20 Vehicle Search | `GET /api/vehicles/search?q=` |
+| NFR-05, NFR-06 Security | bcrypt, JWT, login rate limit, NoSQL injection sanitizer, helmet |
 | FR-13 Plate Matching | `src/services/parkingService.js` → `processDetection` |
 | FR-15 Automatic Entry | `parkingService.js` → `recordEntry` |
 | FR-16 Automatic Exit | `parkingService.js` → `recordExit` |
@@ -81,8 +89,11 @@ cp .env.example .env
 MONGODB_URI=mongodb+srv://shorov:MyPass123@cluster0.abcde.mongodb.net/bike_parking?retryWrites=true&w=majority
 JWT_SECRET=kono_lomba_random_text_dao
 VISION_SERVICE_KEY=vision_er_jonno_ekta_secret
-AUTH_DISABLED=true
+AUTH_DISABLED=false
 ```
+
+`npm run seed` prothombar chalale ekta default admin toiri hoy:
+**username `admin`, password `Admin1234`**. Login kore Profile theke password bodle nio.
 
 > `.env` kokhono GitHub-e push korba na (`.gitignore`-e deya ache).
 
@@ -165,6 +176,21 @@ Admin route gulo `Authorization: Bearer <token>` chay (`AUTH_DISABLED=true` thak
 
 | Method | Path | Ke call kore | Kaj |
 |---|---|---|---|
+| GET | `/api/auth/setup-status` | Frontend | Kono admin ache kina |
+| POST | `/api/auth/register` | Frontend | Admin toiri (prothom-ta open, pore shudhu SUPER_ADMIN) |
+| POST | `/api/auth/login` | Frontend | `{ username, password }` → token |
+| POST | `/api/auth/logout` | Frontend | Token batil |
+| GET | `/api/auth/me` | Frontend | Logged-in admin |
+| POST | `/api/auth/forgot-password` | Frontend | Reset link (dev mode-e response-e ashe) |
+| POST | `/api/auth/reset-password` | Frontend | `{ token, password }` |
+| POST | `/api/auth/change-password` | Frontend | `{ current_password, new_password }` |
+| GET / PATCH | `/api/admins`, `/api/admins/:id` | SUPER_ADMIN | Admin list, active/role change |
+| GET | `/api/vehicles?q=&status=registered\|removed\|all&page=` | Dashboard | Vehicle list |
+| GET | `/api/vehicles/search?q=` | Dashboard | Plate / student ID diye khuja + status |
+| GET | `/api/vehicles/:id` | Dashboard | Ekta vehicle |
+| POST | `/api/vehicles` | Dashboard | Notun vehicle (duplicate hole 409) |
+| PATCH | `/api/vehicles/:id` | Dashboard | Edit |
+| DELETE | `/api/vehicles/:id` | Dashboard | Remove (history thake, bhitore thakle 409) |
 | POST | `/api/events` | Vision service (`x-service-key` header) | Plate reading pathano |
 | GET | `/api/events?vehicle_id=&date=YYYY-MM-DD&event_type=&gate_id=&page=&limit=` | Dashboard | Entry/exit history |
 | GET | `/api/sessions?vehicle_id=&is_open=true&date=` | Dashboard | Parking session list |

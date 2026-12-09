@@ -5,7 +5,11 @@
 require('../src/models');
 const mongoose = require('mongoose');
 const connectDB = require('../src/config/db');
-const { Gate, Vehicle, Detection, ParkingEvent, ParkingSession, Alert, OccupancySnapshot } = require('../src/models');
+const bcrypt = require('bcryptjs');
+const { Admin, Gate, Vehicle, Detection, ParkingEvent, ParkingSession, Alert, OccupancySnapshot } = require('../src/models');
+
+// Default login, created only when no admin exists. Change the password after the first login.
+const DEFAULT_ADMIN = { username: 'admin', password: 'Admin1234', full_name: 'System Admin', email: 'admin@campus.local' };
 
 const gates = [
   { gate_name: 'Main Gate - Entry', gate_type: 'ENTRY', location: 'Main Gate', camera_url: 'rtsp://camera-main-entry' },
@@ -34,6 +38,17 @@ async function main() {
       OccupancySnapshot.deleteMany({}),
     ]);
     console.log('[seed] Parking data cleared');
+  }
+
+  if ((await Admin.estimatedDocumentCount()) === 0) {
+    await Admin.create({
+      username: DEFAULT_ADMIN.username,
+      full_name: DEFAULT_ADMIN.full_name,
+      email: DEFAULT_ADMIN.email,
+      role: 'SUPER_ADMIN',
+      password_hash: await bcrypt.hash(DEFAULT_ADMIN.password, 10),
+    });
+    console.log(`[seed] Default admin created -> username: ${DEFAULT_ADMIN.username}  password: ${DEFAULT_ADMIN.password}`);
   }
 
   for (const g of gates) {
