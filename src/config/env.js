@@ -17,6 +17,7 @@ module.exports = {
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '8h',
   AUTH_DISABLED: process.env.AUTH_DISABLED === 'true',
   VISION_SERVICE_KEY: process.env.VISION_SERVICE_KEY,
+  VISION_URL: (process.env.VISION_URL || 'http://localhost:8000').replace(/\/$/, ''),
   CONFIDENCE_THRESHOLD: Number(process.env.CONFIDENCE_THRESHOLD) || 0.8,
   OCCUPANCY_SNAPSHOT_MINUTES: Number(process.env.OCCUPANCY_SNAPSHOT_MINUTES) || 5,
 };

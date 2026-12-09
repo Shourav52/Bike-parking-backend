@@ -34,6 +34,9 @@ app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/detections', require('./routes/detectionRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
 
+// ---- Website gate camera ----
+app.use('/api/scan', require('./routes/scanRoutes'));
+
 app.use(notFound);
 app.use(errorHandler);
 

@@ -6,7 +6,7 @@ Camera ba alada device lagbe na: **mobile-e tola chhobi/video** ba **laptop webc
 
 | Requirement | Kothay |
 |---|---|
-| FR-08 Camera / video input, frame capture | `run.py` (photo, folder, video file, webcam) |
+| FR-08 Camera / video input, frame capture | `run.py` (photo, folder, video file, webcam), `server.py` (website Gate camera) |
 | FR-09 Motorcycle detection | `detector.py` (YOLOv8, COCO class "motorcycle", training lage na) |
 | FR-10 Plate region detection | `preprocess.find_plate_regions` (OpenCV) ba optional plate model |
 | FR-11 Image pre-processing | `preprocess.enhance_plate` (grayscale, upscale, CLAHE, denoise, de-blur, deskew) |
@@ -71,6 +71,16 @@ bike1.jpg
 Dashboard aar Alerts page-e shathe shathe dekhabe. `--show` dile chhobi-te bike (sobuj) aar plate (holud) box dekhay; protita chhobi 1.5 second dekhay (`--wait 0` dile key chapte hoy), bondho korte `q`.
 
 **Exit test:** ek-i chhobi `--gate "Main Gate - Exit"` diye chalale exit record hobe, duration shoho.
+
+## 2.1 Website-er "Gate camera" page (laptop camera diye)
+
+Plate reader-ke server hisebe chalao (alada terminal, chalu rekho):
+```bash
+python server.py
+```
+`[server] plate reader ready on http://localhost:8000` dekhale browser-e **Gate camera** page kholo →
+gate select → **Turn camera on** → phone-e plate-er chhobi camera-r shamne dhoro → **Scan now**
+(ba **Start auto scan**, protita 2.5 second-e nije-i pore). Entry/exit/alert shathe shathe hoy.
 
 ## 3. Valo chhobi tolar niyom
 
