@@ -7,9 +7,10 @@ const sanitize = require('./middleware/sanitize');
 const { notFound, errorHandler } = require('./middleware/error');
 
 const app = express();
+app.set('trust proxy', 1); // Render/Vercel proxies: real client IP for the login rate limit
 
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_URL }));
+app.use(cors({ origin: env.CLIENT_URLS }));
 app.use(express.json({ limit: '5mb' })); // plate images arrive as base64
 app.use(sanitize);
 

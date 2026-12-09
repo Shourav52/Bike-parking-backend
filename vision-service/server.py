@@ -25,7 +25,9 @@ import numpy as np
 import config
 from backend_client import BackendClient
 
-PORT = int(os.environ.get("VISION_PORT", "8000"))
+PORT = int(os.environ.get("PORT") or os.environ.get("VISION_PORT") or "8000")
+# 127.0.0.1 on a laptop; 0.0.0.0 inside the Hugging Face / Docker container (set VISION_HOST).
+HOST = os.environ.get("VISION_HOST", "127.0.0.1")
 MAX_BODY = 8 * 1024 * 1024
 _lock = threading.Lock()  # the models handle one image at a time
 pipeline = None
@@ -44,8 +46,8 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path == "/health":
-            return self._json(200, {"ok": True})
+        if self.path in ("/", "/health"):
+            return self._json(200, {"ok": True, "service": "plate reader"})
         return self._json(404, {"message": "not found"})
 
     def do_POST(self):
@@ -91,9 +93,9 @@ def main():
     from pipeline import Pipeline
 
     pipeline = Pipeline(Detector(config.YOLO_MODEL, config.PLATE_MODEL), PlateReader(config.OCR_LANGS, config.USE_GPU))
-    print(f"[server] plate reader ready on http://localhost:{PORT}  (Ctrl+C to stop)")
+    print(f"[server] plate reader ready on http://{HOST}:{PORT}  (Ctrl+C to stop)", flush=True)
     try:
-        HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+        HTTPServer((HOST, PORT), Handler).serve_forever()
     except KeyboardInterrupt:
         pass
 

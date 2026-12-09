@@ -13,7 +13,7 @@ const env = require('./config/env');
 let io = null;
 
 function initSocket(httpServer) {
-  io = new Server(httpServer, { cors: { origin: env.CLIENT_URL } });
+  io = new Server(httpServer, { cors: { origin: env.CLIENT_URLS } });
 
   // NFR-19: only logged-in admins receive live parking data.
   io.use((socket, next) => {
