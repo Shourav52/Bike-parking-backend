@@ -2,7 +2,7 @@
 // GET /api/detections?needs_review=true -> admin corrects or discards -> PATCH /api/detections/{id}.
 const fs = require('fs');
 const path = require('path');
-const { Detection } = require('../models');
+const { Detection, PlateImage } = require('../models');
 const parkingService = require('../services/parkingService');
 const httpError = require('../utils/httpError');
 const { emit } = require('../socket');
@@ -58,13 +58,20 @@ async function reviewDetection(req, res) {
 }
 
 // GET /api/detections/:id/image   (login required; <img> tags send the token as ?token=)
+// Images live in MongoDB; older ones saved on disk (local runs) are still served from the disk.
 async function detectionImage(req, res) {
-  const id = String(requireObjectId(req.params.id, 'id'));
-  const file = path.join(parkingService.PLATE_DIR, `${id}.jpg`);
-  if (!fs.existsSync(file)) throw httpError(404, 'Image not found');
+  const id = requireObjectId(req.params.id, 'id');
   res.set('Cache-Control', 'private, max-age=3600');
   res.set('Cross-Origin-Resource-Policy', 'cross-origin');
-  res.sendFile(file);
+
+  const stored = await PlateImage.findOne({ detection_id: id }).lean();
+  if (stored) {
+    res.type(stored.content_type || 'image/jpeg');
+    return res.send(Buffer.from(stored.data.buffer || stored.data));
+  }
+  const file = path.join(parkingService.PLATE_DIR, `${id}.jpg`);
+  if (!fs.existsSync(file)) throw httpError(404, 'Image not found');
+  return res.sendFile(file);
 }
 
 module.exports = { listDetections, reviewDetection, detectionImage };

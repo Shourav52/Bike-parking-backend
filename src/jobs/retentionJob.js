@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const env = require('../config/env');
-const { Detection } = require('../models');
+const { Detection, PlateImage } = require('../models');
 const { PLATE_DIR } = require('../services/parkingService');
 
 async function deleteOldImages() {
@@ -18,6 +18,8 @@ async function deleteOldImages() {
       removed += 1;
     }
   }
+  const { deletedCount } = await PlateImage.deleteMany({ created_at: { $lt: cutoff } });
+  removed += deletedCount || 0;
   if (old.length) {
     await Detection.updateMany({ _id: { $in: old.map((d) => d._id) } }, { $set: { image_url: null } });
   }

@@ -10,4 +10,5 @@ module.exports = {
   Alert: require('./Alert'),
   OccupancySnapshot: require('./OccupancySnapshot'),
   Report: require('./Report'),
+  PlateImage: require('./PlateImage'),
 };

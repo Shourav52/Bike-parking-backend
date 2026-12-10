@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const env = require('../config/env');
-const { Vehicle, Gate, Detection, ParkingEvent, ParkingSession, Alert } = require('../models');
+const { Vehicle, Gate, Detection, ParkingEvent, ParkingSession, Alert, PlateImage } = require('../models');
 const { normalizePlate } = require('../utils/plate');
 const { runAtomic } = require('../utils/transaction');
 const { durationMinutes } = require('../utils/duration');
@@ -26,15 +26,14 @@ const { getOccupancy } = require('./occupancyService');
 
 const PLATE_DIR = path.join(__dirname, '..', '..', 'storage', 'plates');
 
-// The vision service may send the plate/vehicle crop as base64 JPEG. It is stored on disk and
-// served only to logged-in admins through GET /api/detections/:id/image (NFR-19).
-function savePlateImage(detectionId, base64) {
+// The vision service may send the plate/vehicle crop as base64 JPEG. It is stored in MongoDB
+// (plate_images) and served only to logged-in admins through GET /api/detections/:id/image (NFR-19).
+async function savePlateImage(detectionId, base64) {
   if (!base64) return null;
   const data = String(base64).replace(/^data:image\/\w+;base64,/, '');
   const buffer = Buffer.from(data, 'base64');
   if (!buffer.length || buffer.length > 3 * 1024 * 1024) return null;
-  fs.mkdirSync(PLATE_DIR, { recursive: true });
-  fs.writeFileSync(path.join(PLATE_DIR, `${detectionId}.jpg`), buffer);
+  await PlateImage.create({ detection_id: detectionId, data: buffer });
   return `/api/detections/${detectionId}/image`;
 }
 
@@ -260,7 +259,7 @@ async function processDetection(input) {
     suggested_plate: needsReview && (exact || close) ? (exact || close).plate_number : null,
     detected_at: input.detected_at || new Date(),
   });
-  const savedImage = savePlateImage(detection._id, input.image_base64);
+  const savedImage = await savePlateImage(detection._id, input.image_base64);
   if (savedImage) detection.image_url = savedImage;
   await detection.save();
 
